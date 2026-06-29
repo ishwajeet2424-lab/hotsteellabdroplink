@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DropLink — Free Temporary File Sharing | Upload & Share Files Instantly</title>
+  <meta name="description" content="Upload any file up to 2GB, set expiration from 1 hour to 7 days, and share an auto-expiring download link. Free, fast, no signup required." />
+  <meta name="keywords" content="file sharing, temporary file upload, expiring links, share files, droplink, free file transfer, send large files" />
+  <meta name="author" content="HotSteel Lab" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="DropLink — Free Temporary File Sharing" />
+  <meta property="og:description" content="Upload any file up to 2GB, set expiration, share a link. Free, fast, no signup." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DropLink by HotSteel Lab" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="DropLink — Free Temporary File Sharing" />
+  <meta name="twitter:description" content="Upload files up to 2GB. Set expiration. Share link. Done." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop offset="0%" stop-color="#a78bfa" />
+                <stop offset="100%" stop-color="#06b6d4" />
+              </linearGradient>
+            </defs>
+            <path d="M16 2L28 8v8c0 7.732-5.268 14-12 14S4 23.732 4 16V8L16 2z" stroke="url(#logoGrad)" stroke-width="2.5" fill="none"/>
+            <path d="M16 10v8m0 0l-3-3m3 3l3-3" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="logo-text">DropLink</h1>
+      </div>
+      <p class="tagline">Upload. Set timer. Share link. Done.</p>
+      <div class="stats" id="stats-bar">
+        <span id="stat-files">—</span> active files &bull; <span id="stat-storage">—</span> stored
+      </div>
+    </header>
+
+    <!-- Upload View -->
+    <main class="main" id="upload-view">
+      <!-- Drop Zone -->
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-zone-content">
+          <div class="drop-icon" id="drop-icon">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+              <path d="M28 18v14m0 0l-5-5m5 5l5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 36h20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="drop-text">Drag & drop your file here</p>
+          <p class="drop-subtext">or click to browse &bull; Max 2 GB &bull; Any format</p>
+          <input type="file" id="file-input" hidden />
+        </div>
+
+        <!-- File selected preview -->
+        <div class="file-preview hidden" id="file-preview">
+          <div class="file-icon" id="file-type-icon">📄</div>
+          <div class="file-info">
+            <p class="file-name" id="file-name"></p>
+            <p class="file-size" id="file-size"></p>
+          </div>
+          <button class="btn-remove" id="btn-remove" title="Remove file">&times;</button>
+        </div>
+      </div>
+
+      <!-- Duration Selector -->
+      <div class="duration-section" id="duration-section">
+        <label class="duration-label">Link expires in</label>
+        <div class="duration-controls">
+          <input type="range" id="duration-slider" min="1" max="168" value="24" class="slider" />
+          <div class="duration-display">
+            <input type="number" id="duration-input" min="1" max="168" value="24" class="duration-number" />
+            <span class="duration-unit">hours</span>
+          </div>
+        </div>
+        <div class="duration-presets">
+          <button class="preset" data-hours="1">1h</button>
+          <button class="preset" data-hours="6">6h</button>
+          <button class="preset active" data-hours="24">24h</button>
+          <button class="preset" data-hours="48">2 days</button>
+          <button class="preset" data-hours="72">3 days</button>
+          <button class="preset" data-hours="168">7 days</button>
+        </div>
+      </div>
+
+      <!-- Upload Button -->
+      <button class="btn-upload" id="btn-upload" disabled>
+        <span class="btn-text">Upload & Generate Link</span>
+        <span class="btn-icon">→</span>
+      </button>
+
+      <!-- Progress Bar -->
+      <div class="progress-section hidden" id="progress-section">
+        <div class="progress-info">
+          <span id="progress-status">Uploading...</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="progress-detail" id="progress-detail"></p>
+      </div>
+
+      <!-- Result -->
+      <div class="result-section hidden" id="result-section">
+        <div class="result-card">
+          <div class="result-badge">✓ Link Generated</div>
+          <div class="result-link-row">
+            <input type="text" id="result-link" class="result-link" readonly />
+            <button class="btn-copy" id="btn-copy" title="Copy link">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <rect x="6" y="6" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M4 12V4a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="result-details">
+            <div class="result-detail"><span class="detail-label">File</span><span class="detail-value" id="result-filename"></span></div>
+            <div class="result-detail"><span class="detail-label">Size</span><span class="detail-value" id="result-filesize"></span></div>
+            <div class="result-detail"><span class="detail-label">Expires</span><span class="detail-value" id="result-expires"></span></div>
+          </div>
+          <button class="btn-new" id="btn-new">Upload Another File</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Download View -->
+    <main class="main hidden" id="download-view">
+      <div class="download-card" id="download-card">
+        <div class="download-icon">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="30" stroke="url(#logoGrad)" stroke-width="2" opacity="0.3"/>
+            <path d="M32 20v18m0 0l-7-7m7 7l7-7" stroke="url(#logoGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 46h24" stroke="url(#logoGrad)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="download-title" id="dl-filename">Loading...</h2>
+        <div class="download-meta">
+          <span class="dl-meta-item" id="dl-size">—</span>
+          <span class="dl-meta-sep">&bull;</span>
+          <span class="dl-meta-item" id="dl-downloads">— downloads</span>
+        </div>
+        <div class="countdown-section">
+          <div class="countdown-label">Link expires in</div>
+          <div class="countdown-timer" id="countdown-timer">--:--:--</div>
+          <div class="countdown-bar">
+            <div class="countdown-bar-fill" id="countdown-bar-fill"></div>
+          </div>
+        </div>
+        <button class="btn-download" id="btn-download">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3v10m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 15v1a2 2 0 002 2h10a2 2 0 002-2v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Download File
+        </button>
+        <a class="back-link" href="/">← Upload your own file</a>
+      </div>
+
+      <!-- Expired / Error state -->
+      <div class="error-card hidden" id="error-card">
+        <div class="error-icon">⏱️</div>
+        <h2 class="error-title" id="error-title">Link Expired</h2>
+        <p class="error-text" id="error-text">This download link is no longer available. The file has been automatically deleted.</p>
+        <a class="btn-new" href="/">Upload a New File</a>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Files are automatically deleted when links expire. No account needed.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
